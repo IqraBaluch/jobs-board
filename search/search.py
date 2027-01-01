@@ -62,6 +62,8 @@ def day(ms):
 def zones(values):
     """Time zones come as numbers (5, -3.5) or as text ('UTC+5')."""
     out = [f"UTC{v:+g}" if isinstance(v, (int, float)) else str(v) for v in values or []]
+    if len(out) >= 24:
+        return "Any time zone"
     return f"{out[0]} to {out[-1]}" if len(out) > 4 else ", ".join(out)
 
 
@@ -166,6 +168,11 @@ def judge(job):
 
 def norm(s):
     return re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
+
+
+def firm(s):
+    """'RevenueBase Inc' and 'RevenueBase' are the same company."""
+    return re.sub(r"( (inc|llc|ltd|limited|gmbh|corp|corporation|plc|pvt|co))+$", "", norm(s))
 
 
 def key(*parts):
@@ -275,12 +282,12 @@ def main():
     store = Store()
     seen = {r["id"] for r in store.all("seen", "id")}
     have = store.all("jobs", "id,title,company,link,status,expires")
-    names = {(norm(r["company"]), norm(r["title"])) for r in have}
+    names = {(firm(r["company"]), norm(r["title"])) for r in have}
     links = {r["link"] for r in have if r["link"]}
     jobs = [j for j in jobs if j["id"] not in seen and j["link"] not in links
-            and (norm(j["company"]), norm(j["title"])) not in names]
-    known = {norm(r["company"]) for r in store.all("startups", "id,company")}
-    startups = [s for s in startups if s["id"] not in seen and norm(s["company"]) not in known]
+            and (firm(j["company"]), norm(j["title"])) not in names]
+    known = {firm(r["company"]) for r in store.all("startups", "id,company")}
+    startups = [s for s in startups if s["id"] not in seen and firm(s["company"]) not in known]
     store.add("jobs", jobs)
     store.add("startups", startups)
     for r in have:  # unreviewed jobs leave the list once the post has expired

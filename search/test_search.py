@@ -48,6 +48,7 @@ class Rules(unittest.TestCase):
         self.assertEqual(j["hours"], "UTC+5")
         self.assertEqual(s.zones([-5, -4, -3.5, 0, 1]), "UTC-5 to UTC+1")
         self.assertEqual(s.zones(None), "")
+        self.assertEqual(s.zones(range(-11, 15)), "Any time zone")
         rss = b"""<rss><channel><item><title>AI startup Foo raises $12M to fix data</title><link>https://t.c/1</link>
           <pubDate>Tue, 29 Dec 2026 23:23:56 +0000</pubDate></item><item><title>Fintech VC Ribbit Capital raises $1.5B</title></item>
           </channel></rss>"""
@@ -97,6 +98,12 @@ class WholeRun(unittest.TestCase):
         s.main()
         self.assertEqual(len(self.db.tables["jobs"]), 1)
         self.assertEqual([r["added"] for r in self.db.tables["runs"]], [1, 0])
+
+    def test_company_suffix_is_not_a_new_company(self):
+        self.db.tables["jobs"].append({"id": "old", "title": "Data Engineer", "company": "ACME, Inc.", "link": "",
+                                       "status": "new", "expires": ""})
+        s.main()
+        self.assertEqual(len(self.db.tables["jobs"]), 1)
 
     def test_a_deleted_job_stays_deleted(self):
         s.main()
