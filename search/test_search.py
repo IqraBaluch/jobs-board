@@ -40,11 +40,14 @@ class Rules(unittest.TestCase):
 
     def test_himalayas_and_funding(self):
         feed = {"jobs": [{"title": "Data Engineer", "companyName": "A", "description": "<p>Python &amp; SQL</p>",
-                          "locationRestrictions": [], "timezoneRestrictions": ["UTC+5"], "applicationLink": "https://a.b",
+                          "locationRestrictions": [], "timezoneRestrictions": [5], "applicationLink": "https://a.b",
                           "guid": "https://himalayas.app/x", "pubDate": 1798754129000, "expiryDate": None}]}
         with mock.patch.object(s, "get", return_value=s.json.dumps(feed).encode()), mock.patch.object(s.time, "sleep"):
             j = next(s.from_himalayas())
         self.assertEqual((j["location"], j["text"], j["posted"]), ("Remote, Worldwide", "Python & SQL", "2026-12-31"))
+        self.assertEqual(j["hours"], "UTC+5")
+        self.assertEqual(s.zones([-5, -4, -3.5, 0, 1]), "UTC-5 to UTC+1")
+        self.assertEqual(s.zones(None), "")
         rss = b"""<rss><channel><item><title>AI startup Foo raises $12M to fix data</title><link>https://t.c/1</link>
           <pubDate>Tue, 29 Dec 2026 23:23:56 +0000</pubDate></item><item><title>Fintech VC Ribbit Capital raises $1.5B</title></item>
           </channel></rss>"""

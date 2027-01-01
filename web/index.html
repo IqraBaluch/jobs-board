@@ -100,7 +100,7 @@ function draw(){
  const q=$('q').value.toLowerCase(),fit=$('fit').value,rank={apply:0,maybe:1,skip:2};
  const inTab=jobs.filter(j=>stat(j)===tab),show=inTab.filter(j=>(tab!=='new'||q||!fit||(fit==='good'?j.fit!=='skip':j.fit===fit))&&[j.title,j.company,j.notes,j.location,j.why].join(' ').toLowerCase().includes(q)).sort((a,b)=>(rank[a.fit]??1)-(rank[b.fit]??1)||S(b.added).localeCompare(S(a.added))||S(a.company).localeCompare(S(b.company)));
  $('list').replaceChildren(...show.map(j=>{
-  const facts=[['Hours',j.hours],['Experience',j.years],['Pakistan',j.pakistan],['Location',j.location],['Applied',j.applied]].filter(x=>x[1]);
+  const facts=[['Hours',j.hours],['Experience',j.years],['Pakistan',j.pakistan],['Location',j.location],['Found',day(j.added)],['Applied',day(j.applied)]].filter(x=>x[1]);
   const sel=h('select',{'aria-label':'Status of '+S(j.title),onchange:e=>move(j,e.target.value)},...Object.entries(ST).map(([k,v])=>h('option',{value:k},v)));sel.value=stat(j);
   return h('article',{class:'job'},h('div',{},h('h2',{},h('button',{type:'button',onclick:()=>open(j)},S(j.title))),h('p',{class:'co'},S(j.company)),
    h('p',{},h('span',{class:'tag '+(FIT[j.fit]?j.fit:'maybe')},FIT[j.fit]||'Possible'),j.why?'. '+S(j.why):''),h('dl',{class:'facts'},...facts.map(([a,b])=>h('div',{},h('dt',{},a),h('dd',{},S(b))))),j.notes?h('p',{class:'note'},S(j.notes)):null,ok(j.source_link)?h('p',{},h('a',{href:j.source_link,target:'_blank',rel:'noopener noreferrer',style:'color:var(--slate)'},'Found on '+(S(j.source)||'the job site'))):null),
@@ -120,7 +120,7 @@ function drawS(){
  const q=$('sq').value.toLowerCase(),rank={open:0,signal:1,watch:2},inTab=ups.filter(j=>sstat(j)===stab);
  const show=inTab.filter(j=>(stab!=='new'||q||!$('sf').value||hi(j)!=='watch')&&[j.company,j.what,j.location,j.notes,j.role].join(' ').toLowerCase().includes(q)).sort((a,b)=>rank[hi(a)]-rank[hi(b)]||S(b.raised).localeCompare(S(a.raised)));
  $('slist').replaceChildren(...show.map(j=>{
-  const facts=[['Role',j.role],['Location',j.location],['Pakistan',j.pakistan],['Contact',j.contact]].filter(x=>x[1]);
+  const facts=[['Role',j.role],['Location',j.location],['Pakistan',j.pakistan],['Contact',j.contact],['Found',day(j.added)]].filter(x=>x[1]);
   const sel=h('select',{'aria-label':'Status of '+S(j.company),onchange:e=>{const o=sstat(j),to=e.target.value;save(()=>db.doc('startups/'+j.id).update({status:to}),`${S(j.company)}: ${SS[to]}`,()=>db.doc('startups/'+j.id).update({status:o}))}},...Object.entries(SS).map(([k,v])=>h('option',{value:k},v)));sel.value=sstat(j);
   return h('article',{class:'job'},h('div',{},h('h2',{},h('button',{type:'button',onclick:()=>openS(j)},S(j.company))),
    h('p',{class:'co'},[S(j.amount)&&'Raised '+S(j.amount),j.raised&&day(j.raised),S(j.investor)&&'from '+S(j.investor)].filter(Boolean).join(', ')),

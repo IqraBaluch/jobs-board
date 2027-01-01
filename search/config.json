@@ -1,5 +1,5 @@
 {
-  "searches": ["data engineer", "analytics engineer", "microsoft fabric", "databricks", "snowflake"],
+  "searches": ["data engineer", "analytics engineer", "microsoft fabric", "databricks", "snowflake", "etl developer", "power bi developer", "data warehouse"],
   "greenhouse_boards": ["joblogic", "bgbx", "myriad360", "davinciderivatives", "mangroup", "winton", "adyen", "dataiku"],
   "funding_feeds": ["https://techcrunch.com/category/venture/feed/"],
   "title_must_match": "data engineer|analytics engineer|etl|data platform engineer|data warehouse|(bi|business intelligence) (data )?(engineer|developer)|databricks|snowflake|fabric",

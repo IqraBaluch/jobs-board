@@ -59,11 +59,17 @@ def day(ms):
     return dt.datetime.fromtimestamp(ms / 1000 if ms > 1e11 else ms, dt.timezone.utc).date().isoformat()
 
 
+def zones(values):
+    """Time zones come as numbers (5, -3.5) or as text ('UTC+5')."""
+    out = [f"UTC{v:+g}" if isinstance(v, (int, float)) else str(v) for v in values or []]
+    return f"{out[0]} to {out[-1]}" if len(out) > 4 else ", ".join(out)
+
+
 def from_himalayas():
     """Remote jobs that accept people in Pakistan. Terms: keep the apply link and credit the source."""
     for q in CFG["searches"]:
-        for page in (1, 2):
-            args = urllib.parse.urlencode({"q": q, "country": "PK", "ai_training": "hide", "sort": "recent", "page": page})
+        for page in (1, 2, 3):
+            args = urllib.parse.urlencode({"q": q, "country": "PK", "ai_training": "hide", "sort": "relevant", "page": page})
             jobs = json.loads(get("https://himalayas.app/jobs/api/search?" + args)).get("jobs", [])
             for j in jobs:
                 places = [p["name"] if isinstance(p, dict) else str(p) for p in j.get("locationRestrictions") or []]
@@ -71,7 +77,7 @@ def from_himalayas():
                     "title": j["title"], "company": j["companyName"], "text": text_of(j.get("description")),
                     "location": "Remote, " + (", ".join(places[:4]) if places else "Worldwide"),
                     "pakistan": "Yes, Pakistan is listed" if places else "Yes, listed worldwide",
-                    "hours": ", ".join((j.get("timezoneRestrictions") or [])[:4]),
+                    "hours": zones(j.get("timezoneRestrictions")),
                     "link": j.get("applicationLink") or j["guid"], "source": "Himalayas",
                     "source_link": j["guid"] if str(j["guid"]).startswith("https://") else j.get("applicationLink", ""),
                     "posted": day(j.get("pubDate")), "expires": day(j.get("expiryDate")),
@@ -133,7 +139,8 @@ def judge(job):
     if not re.search(CFG["title_must_match"], title, re.I) or re.search(CFG["title_must_not_match"], title, re.I):
         return None
     oldest = (NOW.date() - dt.timedelta(days=CFG["max_age_days"])).isoformat()
-    if job.get("posted") and job["posted"] < oldest:
+    # A company's own page only lists open jobs, so age does not matter there.
+    if job["source"] != "Company site" and job.get("posted") and job["posted"] < oldest:
         return None
     if job.get("expires") and job["expires"] < TODAY:
         return None
