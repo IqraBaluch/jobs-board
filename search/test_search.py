@@ -56,5 +56,54 @@ class Rules(unittest.TestCase):
         self.assertEqual([(f["company"], f["amount"], f["raised"]) for f in found], [("Foo", "$12M", "2026-12-29")])
 
 
+class FakeDatabase:
+    """Stands in for Supabase, and ignores rows whose id is already there, as Postgres does."""
+
+    def __init__(self):
+        self.tables = {"jobs": [], "startups": [], "seen": [], "runs": []}
+
+    def call(self, method, path, body=None, prefer=""):
+        table = path.split("?")[0]
+        if method == "GET":
+            return list(self.tables[table])
+        if method == "POST":
+            have = {r.get("id") for r in self.tables[table]} - {None}
+            self.tables[table] += [r for r in (body if isinstance(body, list) else [body]) if r.get("id") not in have]
+
+
+class WholeRun(unittest.TestCase):
+    def setUp(self):
+        self.db = FakeDatabase()
+        for patch in (mock.patch.object(s.Store, "__init__", lambda store: None),
+                      mock.patch.object(s.Store, "call", lambda store, *a, **k: self.db.call(*a, **k)),
+                      mock.patch.object(s, "get", self.feed), mock.patch.object(s.time, "sleep"),
+                      mock.patch.object(s.sys, "argv", ["search.py"]), mock.patch("builtins.print")):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def feed(self, url, tries=3):
+        if "greenhouse" not in url:
+            raise OSError("source is down")
+        return s.json.dumps({"jobs": [{"title": "Data Engineer", "company_name": "Acme", "content": BASE["text"],
+                                       "location": {"name": "Karachi, Pakistan"}, "absolute_url": "https://x.y/1"}]}).encode()
+
+    def test_a_broken_source_does_not_stop_the_others(self):
+        self.assertEqual(s.main(), 0)
+        self.assertEqual(len(self.db.tables["jobs"]), 1)
+        self.assertIn("Himalayas", self.db.tables["runs"][0]["note"])
+
+    def test_running_twice_adds_nothing_new(self):
+        s.main()
+        s.main()
+        self.assertEqual(len(self.db.tables["jobs"]), 1)
+        self.assertEqual([r["added"] for r in self.db.tables["runs"]], [1, 0])
+
+    def test_a_deleted_job_stays_deleted(self):
+        s.main()
+        self.db.tables["jobs"].clear()
+        s.main()
+        self.assertEqual(self.db.tables["jobs"], [])
+
+
 if __name__ == "__main__":
     unittest.main()
