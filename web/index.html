@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jobs board</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef3f5);--dim:light-dark(#52606a,#a5b4bc);--line:light-dark(#cfd8dc,#2c3a42);--panel:light-dark(#e3ecf0,#1a272e);--red:light-dark(#c60e07,#ff6a5f);--slate:light-dark(#24597a,#8cc3e0);--on:light-dark(#fff,#10191e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:9px 12px;min-height:44px}
+button{cursor:pointer;font-weight:500}button.main{background:var(--slate);border-color:var(--slate);color:var(--on)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head><body>
+<style>
+#login{display:grid;grid-template-columns:1fr;max-width:380px;margin:12vh auto 0;padding:24px 16px}#login h1{font-size:36px}#login p{margin:0;color:var(--red)}
+</style>
+<form id="login" hidden><h1>Jobs board</h1><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="pw" type="password" autocomplete="current-password" required></label><button class="main" id="in">Sign in</button><p id="lerr" role="alert"></p></form>
+<div id="app" hidden>
+<style>
+header,main{max-width:1080px;margin:auto;padding-inline:max(5vw,16px)}
+header{position:relative;padding-top:34px}header::before{content:"";position:absolute;top:0;left:max(5vw,16px);width:44px;height:14px;background:var(--red)}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}h1{font-size:clamp(32px,6vw,46px)}
+#sum{margin:8px 0 0;color:var(--dim)}#last{margin:2px 0 20px}.btns{display:flex;gap:10px}#go:disabled{opacity:.55;cursor:default}
+nav{display:flex;gap:22px;margin-bottom:18px}nav a{color:var(--dim);text-decoration:none;font-weight:600;padding:10px 0;border-bottom:3px solid transparent}nav a[aria-current]{color:var(--ink);border-color:var(--slate)}
+.tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--ink)}.tabs button{flex:none;border:0;border-radius:0;border-bottom:4px solid transparent;padding:8px 14px;background:none}
+.tabs button[aria-pressed=true]{border-color:var(--red);font-weight:600}.tabs b{font-variant-numeric:tabular-nums;margin-left:6px;color:var(--dim);font-weight:500}
+.find{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}.find input{flex:1 1 220px}
+</style>
+<header><nav id="nav" aria-label="Pages"><a href="#jobs">Jobs</a><a href="#startups">Startups <b id="sn"></b></a></nav><div class="top"><h1 id="h1">Jobs board</h1><div class="btns"><button class="main" id="go">Search now</button><button id="add">Add a job</button><button id="out">Sign out</button></div></div>
+<p id="sum">Loading your jobs…</p>
+<p id="last" role="status">Checking the last search…</p>
+<div class="tabs" id="tabs" role="group" aria-label="Status"></div>
+<div id="jv"><div class="find"><input id="q" type="search" placeholder="Search company, role or note" aria-label="Search"><select id="fit" aria-label="Fit"><option value="good">Good and possible fits</option><option value="">All jobs</option><option value="apply">Good fits only</option><option value="skip">Poor fits only</option></select></div></div>
+<div id="sv" hidden><div class="find"><input id="sq" type="search" placeholder="Search startup, country or note" aria-label="Search startups"><select id="sf" aria-label="Which startups"><option value="need">Need data engineers now</option><option value="">All recently funded</option></select></div></div></header>
+<style>
+.job{display:grid;grid-template-columns:1fr auto;gap:6px 24px;padding:20px 0;border-bottom:1px solid var(--line)}.job h2{font-size:23px}
+.job h2 button{all:unset;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}.job h2 button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.job p{margin:4px 0 0}.co{color:var(--dim)}.tag{font-weight:600}.tag.apply{color:var(--slate)}.tag.skip{color:var(--red)}
+.facts{display:flex;flex-wrap:wrap;gap:2px 22px;margin:8px 0 0;font-size:15px}.facts dt{display:inline;color:var(--dim)}.facts dd{display:inline;margin:0 0 0 5px}
+.act{display:flex;flex-direction:column;gap:8px;width:170px}.act a{display:grid;place-items:center;min-height:44px;border-radius:4px;background:var(--slate);color:var(--on);text-decoration:none;font-weight:500}
+.note{background:var(--panel);padding:8px 12px;margin-top:10px!important;white-space:pre-wrap;overflow-wrap:anywhere}
+#empty{padding:44px 0;color:var(--dim);max-width:60ch}
+@media(max-width:620px){.job{grid-template-columns:1fr}.act{width:auto;flex-direction:row}.act>*{flex:1}}
+</style>
+<main><div id="list"></div><div id="slist" hidden></div><p id="empty" hidden></p></main>
+<style>
+dialog{width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:6px;background:var(--bg);color:var(--ink);overflow:auto}dialog::backdrop{background:#0009}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:24px}form h2{font-size:26px}form>.w{grid-column:1/-1}label{display:grid;gap:4px;font-size:14px;color:var(--dim)}label>*{font-size:16px;color:var(--ink)}textarea{resize:vertical}
+.foot{display:flex;flex-wrap:wrap;gap:10px}#del{margin-left:auto;color:var(--red)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;background:var(--ink);color:var(--bg);padding:8px 10px 8px 18px;border-radius:4px;max-width:calc(100vw - 24px)}#toast button{background:none;border-color:currentColor}
+@media(max-width:520px){form{grid-template-columns:1fr;padding:18px}}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><form id="f"><h2 class="w" id="dt"></h2>
+<label>Job title<input id="title" required></label><label>Company<input id="company" required></label>
+<label>Status<select id="status"></select></label><label>Fit<select id="fitf"><option value="apply">Good fit</option><option value="maybe">Possible</option><option value="skip">Poor fit</option></select></label>
+<label>Working hours<input id="hours"></label><label>Experience asked<input id="years"></label>
+<label>Open to Pakistan?<input id="pakistan"></label><label>Location<input id="location"></label>
+<label class="w">Apply link<input id="link" type="url" placeholder="https://"></label>
+<label class="w">Why this fit<textarea id="why" rows="2"></textarea></label>
+<label class="w">Your message<textarea id="message" rows="7"></textarea></label>
+<label class="w">Your notes<textarea id="notes" rows="3"></textarea></label>
+<div class="foot w"><button class="main">Save</button><button type="button" id="copy">Copy message</button><button type="button" id="shut">Close</button><button type="button" id="del">Delete</button></div></form></dialog>
+<dialog id="sd" aria-labelledby="st"><form id="sform"><h2 class="w" id="st"></h2>
+<label>Startup<input id="s-company" required></label><label>Status<select id="s-status"></select></label>
+<label>Data role<select id="s-hiring"><option value="open">Data role open</option><option value="signal">Says it needs data people</option><option value="watch">No data role yet</option></select></label><label>Role<input id="s-role"></label>
+<label>Raised<input id="s-amount"></label><label>Date raised<input id="s-raised" type="date"></label>
+<label>Location<input id="s-location"></label><label>Open to Pakistan?<input id="s-pakistan"></label>
+<label class="w">Role or careers link<input id="s-link" type="url" placeholder="https://"></label>
+<label class="w">Who to contact<input id="s-contact"></label>
+<label class="w">What they do and why it fits<textarea id="s-what" rows="3"></textarea></label>
+<label class="w">Your message<textarea id="s-message" rows="7"></textarea></label>
+<label class="w">Your notes<textarea id="s-notes" rows="3"></textarea></label>
+<div class="foot w"><button class="main">Save</button><button type="button" id="s-copy">Copy message</button><button type="button" id="s-shut">Close</button><button type="button" id="s-del" style="margin-left:auto;color:var(--red)">Delete</button></div></form></dialog>
+</div>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Undo</button></div>
+<script>
+{
+const $=i=>document.getElementById(i),ST={new:'To review',applied:'Applied',replied:'Replied',interview:'Interview',offer:'Offer',closed:'Closed'},FIT={apply:'Good fit',maybe:'Possible',skip:'Poor fit'},F=['title','company','status','hours','years','pakistan','location','link','why','message','notes'];
+const SS={new:'To contact',contacted:'Contacted',replied:'Replied',closed:'Closed'},HI={open:'Data role open',signal:'Says it needs data people',watch:'No data role yet'},SF=['company','status','hiring','role','amount','raised','location','pakistan','link','contact','what','message','notes'];
+let view='jobs',ups=[],upsReady=false,stab='new',scur=null;
+let db=null,jobs=[],ready=false,tab='new',cur=null,back=null,timer;
+const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a))n.startsWith('on')?e[n]=v:e.setAttribute(n,v);e.append(...k.filter(x=>x!=null&&x!==''));return e};
+const today=()=>{const d=new Date;return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
+const ok=u=>/^https:\/\//.test(u||''),S=v=>v==null?'':String(v),stat=j=>ST[j.status]?j.status:'new';
+const toast=(m,undo)=>{$('tt').textContent=m;$('undo').hidden=!undo;back=undo;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,7000)};
+const save=async(fn,m,undo)=>{if(!db)return toast('Not connected, so nothing was saved. Reload the page.');try{await fn();toast(m,undo);return true}catch(e){toast('That didn’t save. Please try again.')}};
+$('undo').onclick=()=>back&&save(back,'Undone');
+const move=(j,to)=>{const p={status:stat(j),applied:S(j.applied)};save(()=>db.doc('jobs/'+j.id).update({status:to,applied:to==='applied'&&!j.applied?today():S(j.applied)}),`${S(j.company)}: ${ST[to]}`,()=>db.doc('jobs/'+j.id).update(p))};
+function draw(){
+ if(view==='startups')return drawS();
+ const n=k=>jobs.filter(j=>stat(j)===k).length,good=jobs.filter(j=>stat(j)==='new'&&j.fit==='apply').length;
+ $('tabs').replaceChildren(...Object.entries(ST).map(([k,v])=>h('button',{type:'button','aria-pressed':String(k===tab),onclick:()=>{tab=k;try{localStorage.tab=k}catch{}draw()}},v,h('b',{},String(n(k))))));
+ if(!ready)return;
+ $('sum').textContent=`${good} good ${good===1?'fit':'fits'} to apply to. ${jobs.length-n('new')-n('closed')} in progress. ${jobs.length} jobs in total.`;
+ const q=$('q').value.toLowerCase(),fit=$('fit').value,rank={apply:0,maybe:1,skip:2};
+ const inTab=jobs.filter(j=>stat(j)===tab),show=inTab.filter(j=>(tab!=='new'||q||!fit||(fit==='good'?j.fit!=='skip':j.fit===fit))&&[j.title,j.company,j.notes,j.location,j.why].join(' ').toLowerCase().includes(q)).sort((a,b)=>(rank[a.fit]??1)-(rank[b.fit]??1)||S(b.added).localeCompare(S(a.added))||S(a.company).localeCompare(S(b.company)));
+ $('list').replaceChildren(...show.map(j=>{
+  const facts=[['Hours',j.hours],['Experience',j.years],['Pakistan',j.pakistan],['Location',j.location],['Applied',j.applied]].filter(x=>x[1]);
+  const sel=h('select',{'aria-label':'Status of '+S(j.title),onchange:e=>move(j,e.target.value)},...Object.entries(ST).map(([k,v])=>h('option',{value:k},v)));sel.value=stat(j);
+  return h('article',{class:'job'},h('div',{},h('h2',{},h('button',{type:'button',onclick:()=>open(j)},S(j.title))),h('p',{class:'co'},S(j.company)),
+   h('p',{},h('span',{class:'tag '+(FIT[j.fit]?j.fit:'maybe')},FIT[j.fit]||'Possible'),j.why?'. '+S(j.why):''),h('dl',{class:'facts'},...facts.map(([a,b])=>h('div',{},h('dt',{},a),h('dd',{},S(b))))),j.notes?h('p',{class:'note'},S(j.notes)):null,ok(j.source_link)?h('p',{},h('a',{href:j.source_link,target:'_blank',rel:'noopener noreferrer',style:'color:var(--slate)'},'Found on '+(S(j.source)||'the job site'))):null),
+   h('div',{class:'act'},ok(j.link)?h('a',{href:j.link,target:'_blank',rel:'noopener noreferrer'},'Open to apply'):null,sel))}));
+ $('empty').hidden=!!show.length;
+ $('empty').textContent=inTab.length?'No jobs match this filter. Choose “All jobs” or clear the search to see the rest.':tab==='new'?'Nothing to review. New jobs will appear here.':`Nothing here yet. Change a job’s status to “${ST[tab]}” and it moves here.`;
+}
+function open(j,v){cur=j;$('dt').textContent=j?'Edit job':'Add a job';const d=v||j||{status:'new',fit:'maybe'};for(const k of F)$(k).value=k==='status'?stat(d):S(d[k]);$('fitf').value=FIT[d.fit]?d.fit:'maybe';$('del').hidden=!j;if(!$('dlg').open)$('dlg').showModal()}
+const sstat=j=>SS[j.status]?j.status:'new',hi=j=>HI[j.hiring]?j.hiring:'watch';
+const day=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(S(d));return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'}):S(d)};
+function badge(){const n=ups.filter(j=>sstat(j)==='new'&&hi(j)!=='watch').length;$('sn').textContent=upsReady&&n?String(n):''}
+function drawS(){
+ $('tabs').replaceChildren(...Object.entries(SS).map(([k,v])=>h('button',{type:'button','aria-pressed':String(k===stab),onclick:()=>{stab=k;drawS()}},v,h('b',{},String(ups.filter(j=>sstat(j)===k).length)))));
+ if(!upsReady)return;
+ const need=ups.filter(j=>hi(j)!=='watch').length;
+ $('sum').textContent=`${need} recently funded ${need===1?'startup needs':'startups need'} data engineers. ${ups.length-need} more to watch.`;
+ const q=$('sq').value.toLowerCase(),rank={open:0,signal:1,watch:2},inTab=ups.filter(j=>sstat(j)===stab);
+ const show=inTab.filter(j=>(stab!=='new'||q||!$('sf').value||hi(j)!=='watch')&&[j.company,j.what,j.location,j.notes,j.role].join(' ').toLowerCase().includes(q)).sort((a,b)=>rank[hi(a)]-rank[hi(b)]||S(b.raised).localeCompare(S(a.raised)));
+ $('slist').replaceChildren(...show.map(j=>{
+  const facts=[['Role',j.role],['Location',j.location],['Pakistan',j.pakistan],['Contact',j.contact]].filter(x=>x[1]);
+  const sel=h('select',{'aria-label':'Status of '+S(j.company),onchange:e=>{const o=sstat(j),to=e.target.value;save(()=>db.doc('startups/'+j.id).update({status:to}),`${S(j.company)}: ${SS[to]}`,()=>db.doc('startups/'+j.id).update({status:o}))}},...Object.entries(SS).map(([k,v])=>h('option',{value:k},v)));sel.value=sstat(j);
+  return h('article',{class:'job'},h('div',{},h('h2',{},h('button',{type:'button',onclick:()=>openS(j)},S(j.company))),
+   h('p',{class:'co'},[S(j.amount)&&'Raised '+S(j.amount),j.raised&&day(j.raised),S(j.investor)&&'from '+S(j.investor)].filter(Boolean).join(', ')),
+   h('p',{},h('span',{class:'tag '+(hi(j)==='watch'?'':'apply')},HI[hi(j)]),j.what?'. '+S(j.what):''),h('dl',{class:'facts'},...facts.map(([a,b])=>h('div',{},h('dt',{},a),h('dd',{},S(b))))),
+   ok(j.proof)?h('p',{},h('a',{href:j.proof,target:'_blank',rel:'noopener noreferrer',style:'color:var(--slate)'},'Funding news')):null,j.notes?h('p',{class:'note'},S(j.notes)):null),
+   h('div',{class:'act'},ok(j.link)?h('a',{href:j.link,target:'_blank',rel:'noopener noreferrer'},hi(j)==='open'?'Open the role':'Company page'):null,sel))}));
+ $('empty').hidden=!!show.length;
+ $('empty').textContent=inTab.length?'None of these has a data role right now. Choose “All recently funded” to see the ones to watch.':stab==='new'?'Nothing here yet. The daily search adds recently funded startups, and you check if they need data engineers.':`Nothing here yet. Change a startup’s status to “${SS[stab]}” and it moves here.`;
+}
+function openS(j){scur=j;$('st').textContent=j?'Edit startup':'Add a startup';const d=j||{};for(const k of SF)$('s-'+k).value=k==='status'?sstat(d):k==='hiring'?hi(d):S(d[k]);$('s-del').hidden=!j;$('sd').showModal()}
+$('s-status').append(...Object.entries(SS).map(([k,v])=>h('option',{value:k},v)));
+$('sq').oninput=$('sf').onchange=drawS;$('s-shut').onclick=()=>$('sd').close();
+$('sform').onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(SF.map(k=>[k,$('s-'+k).value.trim()])),j=scur;if(await save(()=>j?db.doc('startups/'+j.id).update(v):db.doc('startups/s'+Date.now().toString(36)).set({...v,added:today(),source:'Added by you'}),'Saved'))$('sd').close()};
+$('s-del').onclick=async()=>{const{id,...d}=scur;if(await save(()=>db.doc('startups/'+id).delete(),'Deleted',()=>db.doc('startups/'+id).set(d)))$('sd').close()};
+$('s-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('s-message').value);$('s-copy').textContent='Copied'}catch{$('s-message').select();$('s-copy').textContent='Press Ctrl + C'}setTimeout(()=>$('s-copy').textContent='Copy message',2500)};
+function route(){view=location.hash==='#startups'?'startups':'jobs';const s=view==='startups';$('h1').textContent=s?'Funded startups':'Jobs board';$('add').textContent=s?'Add a startup':'Add a job';$('jv').hidden=$('list').hidden=s;$('sv').hidden=$('slist').hidden=!s;for(const a of document.querySelectorAll('nav a'))a.hash==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');$('empty').hidden=true;draw()}
+addEventListener('hashchange',route);
+const vals=()=>({...Object.fromEntries(F.map(k=>[k,$(k).value.trim()])),fit:$('fitf').value});
+$('status').append(...Object.entries(ST).map(([k,v])=>h('option',{value:k},v)));
+$('add').onclick=()=>view==='startups'?openS(null):open(null);$('shut').onclick=()=>$('dlg').close();$('q').oninput=$('fit').onchange=draw;
+$('f').onsubmit=async e=>{e.preventDefault();const v=vals(),j=cur;if(v.status==='applied'&&!(j&&j.applied))v.applied=today();
+ if(await save(()=>j?db.doc('jobs/'+j.id).update(v):db.doc('jobs/j'+Date.now().toString(36)).set({...v,added:today(),source:'Added by you'}),'Saved'))$('dlg').close()};
+$('del').onclick=async()=>{const{id,...d}=cur;if(await save(()=>db.doc('jobs/'+id).delete(),'Deleted',()=>db.doc('jobs/'+id).set(d)))$('dlg').close()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('message').value);$('copy').textContent='Copied'}catch{$('message').select();$('copy').textContent='Press Ctrl + C'}setTimeout(()=>$('copy').textContent='Copy message',2500)};
+try{if(ST[localStorage.tab])tab=localStorage.tab}catch{}
+route();
+// Saving and loading: everything lives in your own Supabase database.
+const C=window.BOARD_CONFIG||{},set=/^https:\/\//.test(C.SUPABASE_URL||'')&&C.SUPABASE_KEY&&!/PASTE/.test(C.SUPABASE_URL+C.SUPABASE_KEY);
+const sb=set&&window.supabase?window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY):null;
+const must=x=>{if(x.error)throw x.error;return x.data};
+const changed=async q=>{if(!must(await q.select('id')).length)throw new Error('Nothing was changed');await load()};
+const api={doc(p){const[t,id]=p.split('/');return{update:v=>changed(sb.from(t).update(v).eq('id',id)),set:v=>changed(sb.from(t).upsert({...v,id})),delete:()=>changed(sb.from(t).delete().eq('id',id))}}};
+async function all(t){const out=[];for(;;){const p=must(await sb.from(t).select('*').order('id').range(out.length,out.length+999));out.push(...p);if(p.length<1000)return out}}
+async function load(){[jobs,ups]=await Promise.all([all('jobs'),all('startups')]);ready=upsReady=true;badge();draw()}
+const when=t=>{const d=new Date(t),n=new Date,day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate())/864e5,k=Math.round(day(d)-day(n)),c=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return(k===0?'today':k===-1?'yesterday':d.toLocaleDateString([],{day:'numeric',month:'short'}))+' at '+c};
+async function last(){const[x]=must(await sb.from('runs').select('*').order('finished_at',{ascending:false}).limit(1));
+ $('last').textContent=!x?'No search has run yet.':`${x.status==='ok'?'Last search finished':'The last search failed'} ${when(x.finished_at)}. ${x.added} added.${x.note?' '+x.note+'.':''}`+(Date.now()-Date.parse(x.finished_at)>1728e5?' The daily search may have stopped. Press Search now to check it.':'')}
+async function refresh(){try{await load();await last()}catch{$(ready?'last':'sum').textContent='Your jobs didn’t load. Check your connection, then reload the page.'}}
+function show(session){const on=!!session;$('login').hidden=on;$('app').hidden=!on;db=on?api:null;if(on)refresh();else{jobs=[];ups=[];ready=upsReady=false;$('list').replaceChildren();$('slist').replaceChildren();for(const d of document.querySelectorAll('dialog[open]'))d.close()}}
+$('go').hidden=!/^https:\/\//.test(C.SEARCH_URL||'');$('go').onclick=()=>window.open(C.SEARCH_URL,'_blank','noopener');
+$('out').onclick=()=>sb.auth.signOut({scope:'local'});
+$('login').onsubmit=async e=>{e.preventDefault();if(!sb)return;$('lerr').textContent='';$('in').disabled=true;const{error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pw').value});$('in').disabled=false;if(error)$('lerr').textContent=/invalid/i.test(error.message)?'That email or password isn’t right.':'Sign in didn’t work: '+error.message;else $('pw').value=''};
+if(!sb){$('login').hidden=false;$('in').disabled=true;$('lerr').textContent=set?'The page couldn’t load fully. Check your connection, then reload.':'Setup isn’t finished: add your Supabase URL and key to config.js.'}
+else{let who;sb.auth.onAuthStateChange((_,x)=>{const id=x?x.user.id:null;if(id!==who){who=id;setTimeout(()=>show(x),0)}});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db&&!document.querySelector('dialog[open]'))refresh()})}
+}
+</script></body></html>

@@ -1,0 +1,24 @@
+name: Daily job search
+on:
+  schedule:
+    - cron: "23 4 * * *" # 9:23 am in Pakistan
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: job-search
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m unittest discover -s search
+      - run: python search/search.py
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          JOB_MESSAGE: ${{ secrets.JOB_MESSAGE }}
+          STARTUP_MESSAGE: ${{ secrets.STARTUP_MESSAGE }}

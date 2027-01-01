@@ -1,0 +1,14 @@
+{
+  "searches": ["data engineer", "analytics engineer", "microsoft fabric", "databricks", "snowflake"],
+  "greenhouse_boards": ["joblogic", "bgbx", "myriad360", "davinciderivatives", "mangroup", "winton", "adyen", "dataiku"],
+  "funding_feeds": ["https://techcrunch.com/category/venture/feed/"],
+  "title_must_match": "data engineer|analytics engineer|etl|data platform engineer|data warehouse|(bi|business intelligence) (data )?(engineer|developer)|databricks|snowflake|fabric",
+  "title_must_not_match": "senior|\\bsr\\b|\\bstaff\\b|principal|\\blead\\b|manager|director|head of|architect|intern\\b|sales|recruiter|account executive",
+  "skills": ["python", "sql", "pyspark", "spark", "databricks", "snowflake", "microsoft fabric", "power bi", "azure", "data factory", "etl"],
+  "good_fit_max_years": 3,
+  "max_years": 4,
+  "max_age_days": 45,
+  "portfolio": "https://iqra-anwar-data.vercel.app",
+  "job_message": "Hello, I'm applying for the {title} role at {company}. My projects are at {portfolio}. I'd be glad to talk about the role.",
+  "startup_message": "Hi, congratulations to {company} on the new funding. Are you adding data engineers as you grow? My projects are at {portfolio}."
+}
