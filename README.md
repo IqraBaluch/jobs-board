@@ -50,11 +50,10 @@ Looking for a data engineering job from Pakistan means doing the same work every
 | Check | Result |
 |---|---|
 | Title is not a data engineering role, or is senior, lead or manager | skipped |
-| Asks for more than 4 years | skipped |
 | Not open to Pakistan, and no visa or relocation help | skipped |
 | Mentions fewer than 2 matching skills | skipped |
 | Open to Pakistan, up to 3 years asked, 3 or more skills | **Good fit** |
-| Everything else | **Possible** |
+| Other jobs that pass the filters | **Possible** |
 
 These are simple rules, so they can be wrong. The board says so on every job.
 
