@@ -98,7 +98,7 @@ No Python needed. Edit `search/config.json`:
   "searches": ["data engineer", "analytics engineer", "databricks"],
   "greenhouse_boards": ["joblogic", "adyen"],
   "skills": ["python", "sql", "pyspark"],
-  "max_years": 4
+  "max_years": 5
 }
 ```
 

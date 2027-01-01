@@ -6,7 +6,7 @@
   "title_must_not_match": "senior|\\bsr\\b|\\bstaff\\b|principal|\\blead\\b|manager|director|head of|architect|intern\\b|sales|recruiter|account executive",
   "skills": ["python", "sql", "pyspark", "spark", "databricks", "snowflake", "microsoft fabric", "power bi", "azure", "data factory", "etl"],
   "good_fit_max_years": 3,
-  "max_years": 4,
+  "max_years": 5,
   "max_age_days": 45,
   "portfolio": "https://iqra-anwar-data.vercel.app",
   "job_message": "Hello, I'm applying for the {title} role at {company}. My projects are at {portfolio}. I'd be glad to talk about the role.",
