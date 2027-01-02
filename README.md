@@ -39,7 +39,7 @@ Looking for a data engineering job from Pakistan means doing the same work every
 | 🧹 **No duplicates** | Every job gets a stable ID, and a deleted job never comes back. |
 | 🛟 **Keeps going** | If one source fails, the others still run and the board says which one failed. |
 | 🔐 **Private by design** | Row Level Security lets only the owner read or change data. |
-| ⏱️ **Automated** | Runs every morning on GitHub Actions, and every run is logged. |
+| ⏱️ **Automated** | Scheduled three times a day on GitHub Actions, so a late or skipped run is covered. Every run is logged. |
 
 <p align="center">
   <img src="assets/architecture.svg" alt="Architecture: feeds, collect, judge, Postgres and board, driven by config.json" width="100%">
@@ -65,7 +65,7 @@ These are simple rules, so they can be wrong. The board says so on every job.
 | Broken source | the other sources still save, proven by tests | ✅ |
 | Privacy | visitors and other accounts see nothing | ✅ |
 | Cost | $0 a month on free plans | ✅ |
-| Hands-free | one search every day without pressing anything | ⏳ first week |
+| Hands-free | at least one search every day without pressing anything | ⏳ first week |
 
 ## How to use it
 

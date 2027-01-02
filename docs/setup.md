@@ -34,7 +34,9 @@ In your repo, open **Settings > Secrets and variables > Actions** and add:
 
 In the messages, `{title}`, `{company}` and `{portfolio}` are filled in for you.
 
-Then open **Actions > Daily job search > Run workflow**. After that it runs every day at 04:23 UTC (9:23 am in Pakistan). Change the `cron` line in `.github/workflows/search.yml` for another time.
+If you forked this repo, GitHub keeps its workflows off. Open the **Actions** tab, allow workflows, then open **Daily job search** and click **Enable workflow**.
+
+Then open **Actions > Daily job search > Run workflow**. After that it is scheduled three times a day, at 04:23, 09:47 and 15:17 UTC (9:23 am, 2:47 pm and 8:17 pm in Pakistan). GitHub can start a run late or skip it when it is busy, and a new repo may wait a while for its first one. Running more than once adds no duplicates. Change the `cron` lines in `.github/workflows/search.yml` for other times.
 
 ## Keep it safe
 
